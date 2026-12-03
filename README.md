@@ -2,3 +2,24 @@ rag application
 
 # Requirements
 - Python 3.12+
+
+# Installation
+1. Clone the repository:
+   ```bash
+   git clone <repository_url>
+   cd rag-app
+   ```
+2. Create a virtual environment:
+   ```bash
+   miniconda create -n rag-app python=3.12
+   conda activate rag-app
+   ```
+3. Install the required packages:
+   ```bash
+   pip install -r requirements.txt
+   ```
+4. Set up environment variables:
+   - Create a `.env` file in the root directory and add the following:
+     ```bash
+     cp .env.example .env
+     ```
