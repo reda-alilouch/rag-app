@@ -3,13 +3,9 @@ from dotenv import load_dotenv
 
 load_dotenv(".env")
 
-from routes import base
+from src.routes import base, data
 
 app = FastAPI()
 
 app.include_router(base.router)
-
-
-
-
-
+app.include_router(data.router)
