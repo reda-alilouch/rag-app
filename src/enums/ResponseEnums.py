@@ -6,3 +6,7 @@ class ResponseSignal(Enum):
     FILE_UPLOADED_SUCCESSFULLY = "File uploaded successfully."
     FILE_UPLOAD_FAILED = "File upload failed."
     FILE_DOWNLOADED_SUCCESSFULLY = "File downloaded successfully."
+    FILE_EXTENSION_NOT_SUPPORTED = "File extension not supported."
+    PROCESSING_FAILED = "processing failed"
+    PROCESSING_SUCCESS = "processing success"
+
