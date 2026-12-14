@@ -21,19 +21,19 @@ class DataController(BaseController):
 
         return True, {"message": ResponseSignal.FILE_UPLOADED_SUCCESSFULLY.value}
         
-    def generate_unique_filename(self, original_filename: str, project_id: str):
-        random_filename = self.random_string()
+    def generate_unique_filepath(self, original_filename: str, project_id: str):
+        random_key = self.random_string()
         project_path= ProjectController().get_project_path(project_id=project_id)
 
         cleaned_filename = self.get_clean_filename(original_filename=original_filename)
 
-        new_filename_path = os.path.join(project_path, random_filename + "_" + cleaned_filename)
+        new_file_path = os.path.join(project_path, random_key + "_" + cleaned_filename)
 
-        while os.path.exists(new_filename_path):
-            random_filename = self.random_string()
-            new_filename_path = os.path.join(project_path, random_filename + "_" + cleaned_filename)
+        while os.path.exists(new_file_path):
+            random_key = self.random_string()
+            new_file_path = os.path.join(project_path, random_key + "_" + cleaned_filename)
 
-        return new_filename_path
+        return new_file_path, random_key + "_" + cleaned_filename
 
     def get_clean_filename(self, original_filename: str):
         cleaned_filename = re.sub(r'[^\w.]','', original_filename.strip())
