@@ -1,2 +1,3 @@
-from .ResponseEnums import ResponseSignal
-from .ExtensionEnums import ExtensionEnums
+from .ResponseEnum import ResponseSignal
+from .ExtensionEnum import ExtensionEnum
+from .DataBaseEnum import DataBaseEnum

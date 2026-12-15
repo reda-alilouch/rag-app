@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, Depends, UploadFile, status
+from fastapi import FastAPI, APIRouter, Depends, UploadFile, status, Request 
 from fastapi.responses import JSONResponse
 import os
 from src.helpers.config import get_settings, Settings
@@ -7,6 +7,7 @@ from src.enums import ResponseSignal
 import aiofiles
 import logging
 from src.schemas import ProcessRequest
+from src.models import ProjectModel 
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -16,7 +17,13 @@ router = APIRouter(
 )
 
 @router.post("/upload/{project_id}")
-async def upload_data(project_id:str, file:UploadFile, app_settings: Settings = Depends(get_settings)):
+async def upload_data(request: Request, project_id: str, file: UploadFile, app_settings: Settings = Depends(get_settings)):
+
+    project_model = ProjectModel(
+        db_client=request.app.db_client
+    )
+
+    project = await project_model.get_project_or_create_one(project_id = project_id)
 
     data_controller = DataController()
 
@@ -44,8 +51,11 @@ async def upload_data(project_id:str, file:UploadFile, app_settings: Settings = 
         )
 
     return JSONResponse(
-        status_code=status.HTTP_200_OK,
-        content={"message": ResponseSignal.FILE_UPLOADED_SUCCESSFULLY.value, "file_id": file_id}
+        content={
+            "message": ResponseSignal.FILE_UPLOADED_SUCCESSFULLY.value, 
+            "file_id": file_id,
+            "project_id": str(project._id)
+        }
     )
 
 @router.post("/process/{project_id}")
@@ -69,6 +79,12 @@ async def process_endpoint(project_id:str, process_request: ProcessRequest):
     if file_chunks is None or len(file_chunks) == 0:
         return JSONResponse(
             status_code=status.HTTP_400_BAD_REQUEST,
-            content={"error": ResponseSignal.PROCESSING_FAILED.value, "file_name":file_id, "project_id": project_id, "project_path":file_path}
+            content={
+                
+                "error": ResponseSignal.PROCESSING_FAILED.value, 
+                "file_name":file_id, 
+                "project_id": project_id, 
+                "project_path":file_path
+            }
         )
     return file_chunks

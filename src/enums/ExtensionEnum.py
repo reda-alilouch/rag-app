@@ -1,6 +1,6 @@
 from enum import Enum 
 
-class ExtensionEnums(Enum):
+class ExtensionEnum(Enum):
 
     PDF=".pdf"
     TXT='.txt'

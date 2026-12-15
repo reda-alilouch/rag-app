@@ -4,7 +4,7 @@ import os
 from langchain_community.document_loaders import TextLoader
 from langchain_community.document_loaders import PyMuPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from src.enums import ExtensionEnums
+from src.enums import ExtensionEnum
 from src.enums import ResponseSignal
 
 class ProcessController(BaseController):
@@ -24,10 +24,10 @@ class ProcessController(BaseController):
 
         file_path = os.path.join(self.project_path, file_id)
 
-        if file_ext == ExtensionEnums.TXT.value:
+        if file_ext == ExtensionEnum.TXT.value:
             return TextLoader(file_path, encoding='utf-8')
 
-        elif file_ext == ExtensionEnums.PDF.value:
+        elif file_ext == ExtensionEnum.PDF.value:
             return PyMuPDFLoader(file_path)
 
         else:
