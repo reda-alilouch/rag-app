@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter, Depends, UploadFile, status, Request 
+from fastapi import APIRouter, Depends, UploadFile, status, Request 
 from fastapi.responses import JSONResponse
 import os
 from src.helpers.config import get_settings, Settings
@@ -8,6 +8,8 @@ import aiofiles
 import logging
 from src.schemas import ProcessRequest
 from src.models import ProjectModel 
+from src.models import DataChunkModel 
+from src.models.db_schemas import DataChunk
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -19,7 +21,7 @@ router = APIRouter(
 @router.post("/upload/{project_id}")
 async def upload_data(request: Request, project_id: str, file: UploadFile, app_settings: Settings = Depends(get_settings)):
 
-    project_model = ProjectModel(
+    project_model = await ProjectModel.create_instance(
         db_client=request.app.db_client
     )
 
@@ -54,16 +56,22 @@ async def upload_data(request: Request, project_id: str, file: UploadFile, app_s
         content={
             "message": ResponseSignal.FILE_UPLOADED_SUCCESSFULLY.value, 
             "file_id": file_id,
-            "project_id": str(project._id)
         }
     )
 
 @router.post("/process/{project_id}")
-async def process_endpoint(project_id:str, process_request: ProcessRequest):
+async def process_endpoint(request: Request,project_id:str, process_request: ProcessRequest):
 
     file_id = process_request.file_id
     chunk_size = process_request.chunk_size
     overlap_size = process_request.overlap_size
+    do_reset = process_request.do_reset
+
+    project_model = await ProjectModel.create_instance(
+        db_client=request.app.db_client
+    )
+
+    project = await project_model.get_project_or_create_one(project_id = project_id)
 
     process_controller = ProcessController(project_id=project_id)
 
@@ -83,8 +91,34 @@ async def process_endpoint(project_id:str, process_request: ProcessRequest):
                 
                 "error": ResponseSignal.PROCESSING_FAILED.value, 
                 "file_name":file_id, 
-                "project_id": project_id, 
-                "project_path":file_path
             }
         )
-    return file_chunks
+    
+    file_chunks_records = [
+
+        DataChunk(
+            chunk_text=chunk.page_content,
+            chunk_metadata=chunk.metadata,
+            chunk_order=i+1,
+            chunk_project_id=project.id
+        )
+        for i, chunk in enumerate(file_chunks)
+    ]
+
+    chunk_model = await DataChunkModel.create_instance(
+        db_client=request.app.db_client
+    )
+
+    if do_reset == 1:
+        _ = await chunk_model.delete_chunk_by_project_id(
+            project_id=project.id
+        )
+
+    no_records = await chunk_model.insert_many_chunks(chunks=file_chunks_records)
+
+    return JSONResponse(
+        content={
+            "message": ResponseSignal.PROCESSING_SUCCESS.value,
+            "inserted_chunks": no_records
+        }
+    )
