@@ -4,12 +4,14 @@ import os
 from src.helpers.config import get_settings, Settings
 from src.controllers import DataController, ProjectController, ProcessController
 from src.enums import ResponseSignal
+from src.enums import AssetTypeEnum
 import aiofiles
 import logging
 from src.schemas import ProcessRequest
 from src.models import ProjectModel 
 from src.models import DataChunkModel 
-from src.models.db_schemas import DataChunk
+from src.models import AssetModel 
+from src.models.db_schemas import DataChunk, Asset
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -52,10 +54,25 @@ async def upload_data(request: Request, project_id: str, file: UploadFile, app_s
             content={"error": ResponseSignal.FILE_UPLOAD_FAILED.value, "details": str(e)}
         )
 
+    asset_model = await AssetModel.create_instance(
+        db_client = request.app.db_client
+    )
+
+    asset_resource = Asset(
+        asset_project_id = project.id,
+        asset_type = AssetTypeEnum.FILE.value,
+        asset_name = file_id,
+        asset_size = os.path.getsize(file_path)
+    )
+
+    asset_record = await asset_model.create_asset(asset = asset_resource)
+
+
+    
     return JSONResponse(
         content={
             "message": ResponseSignal.FILE_UPLOADED_SUCCESSFULLY.value, 
-            "file_id": file_id,
+            "file_id": str(asset_record.id),
         }
     )
 
