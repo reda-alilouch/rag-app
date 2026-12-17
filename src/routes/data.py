@@ -111,7 +111,7 @@ async def process_endpoint(request: Request,project_id:str, process_request: Pro
                 }
             )
 
-        project_files_ids = {
+        projects_files_ids = {
             asset_record.id: asset_record.asset_name
         }
         
