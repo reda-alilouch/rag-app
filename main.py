@@ -11,25 +11,25 @@ async def lifespan(app: FastAPI):
 
     setting = get_settings()
 
-    app.mongo_conn = AsyncIOMotorClient(setting.MONGODB_URL)
-    app.db_client = app.mongo_conn[setting.MONGODB_DATABASE]
+    app.state.mongo_conn = AsyncIOMotorClient(setting.MONGODB_URL)
+    app.state.db_client = app.state.mongo_conn[setting.MONGODB_DATABASE]
 
     try:
         llm_provider_factory = LLMProviderFactory(setting)
 
-        app.generation_client = llm_provider_factory.create(
+        app.state.generation_client = llm_provider_factory.create(
             provider=setting.GENERATION_BACKEND
         )
 
-        app.generation_client.set_generation_model(
+        app.state.generation_client.set_generation_model(
             model_id=setting.GENERATION_MODEL_ID
         )
 
-        app.embedding_client = llm_provider_factory.create(
+        app.state.embedding_client = llm_provider_factory.create(
             provider=setting.EMBEDDING_BACKEND
         )
 
-        app.embedding_client.set_embedding_model(
+        app.state.embedding_client.set_embedding_model(
             model_id=setting.EMBEDDING_MODEL_ID,
             embedding_size=setting.EMBEDDING_MODEL_SIZE
         )
@@ -37,7 +37,7 @@ async def lifespan(app: FastAPI):
         yield
 
     finally:
-        app.mongo_conn.close()
+        app.state.mongo_conn.close()
 
 
 app = FastAPI(lifespan=lifespan)

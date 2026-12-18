@@ -1,8 +1,9 @@
 from ...enums import LLMEnum
 from .providers import OpenAIProvider, CoHereProvider
+from src.helpers.config import Settings
 
 class LLMProviderFactory:
-    def __init__(self, config: dict):
+    def __init__(self, config: Settings):
         self.config = config
 
     def create(self, provider: str):
