@@ -11,4 +11,6 @@ class ResponseSignal(Enum):
     PROCESSING_SUCCESS = "processing success"
     FILES_NOT_FOUND = "files not found"
     FILES_ID_ERROR = "not file found with this id"
-
+    PROJECT_NOT_FOUND_ERROR = "project not found"
+    INSERT_INTO_VECTOR_ERROR = "insert into vector error"
+    INSERT_INTO_VECTOR_SUCCESS = "insert into vector success"
