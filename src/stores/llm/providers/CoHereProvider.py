@@ -20,7 +20,7 @@ class CoHereProvider(LLMInterface):
         self.embedding_model_id = None
         self.embedding_size = None
 
-        self.client = cohere.Client(api_key = api_key)
+        self.client = cohere.ClientV2(api_key = api_key)
 
         self.logger = logging.getLogger(__name__)
 
@@ -53,7 +53,7 @@ class CoHereProvider(LLMInterface):
         response = self.client.chat(
             model = self.generation_model_id,
             chat_history = chat_history,
-            message = self.process_text(prompt),
+            messages = self.process_text(prompt),
             temperature = temperature,
             max_tokens = max_output_tokens
         )

@@ -1,9 +1,10 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
-from src.routes import base, data
+from src.routes import base, data, nlp
 from motor.motor_asyncio import AsyncIOMotorClient
 from src.helpers.config import get_settings
 from src.stores.llm.LLMProviderFactory import LLMProviderFactory
+from src.stores.vectordb.VectorDBProviderFactory import VectorDBProviderFactory
 
 
 @asynccontextmanager
@@ -36,11 +37,22 @@ async def lifespan(app: FastAPI):
 
         yield
 
+        vectordb_provider_factory = VectorDBProviderFactory(setting)
+
+        app.state.vectordb_client = vectordb_provider_factory.create(
+            provider = setting.VECTOR_DB_BACKEND
+        )
+
+        app.state.vectordb_client.connect()
+
     finally:
         app.state.mongo_conn.close()
+        app.state.vectordb_client.disconnect()
 
 
 app = FastAPI(lifespan=lifespan)
 
 app.include_router(base.router)
 app.include_router(data.router)
+app.include_router(nlp.router)
+ 
