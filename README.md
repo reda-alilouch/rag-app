@@ -59,7 +59,7 @@ rag application
      ```
 5. Run the application:
    ```bash
-   uvicorn main:app --reload
+   uvicorn main:app --reload --reload-dir src
    ```
 6.Run Docker file:
    ```bash

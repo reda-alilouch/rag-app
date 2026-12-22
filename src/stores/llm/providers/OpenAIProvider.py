@@ -5,7 +5,7 @@ import logging
 
 class OpenAIProvider(LLMInterface):
 
-    def __init__(self, api_key: str, api_url: str = None,
+    def __init__(self, api_key: str, api_url: str | None = None,
                        default_input_max_characters: int = 1000,
                        default_generation_max_output_tokens: int = 1000,
                        default_generation_temperature: float = 0.1):
@@ -39,8 +39,8 @@ class OpenAIProvider(LLMInterface):
     def process_text(self, text: str):
         return text[:self.default_input_max_characters].strip()
 
-    def generate_text(self, prompt: str, chat_history: list=[], max_output_tokens: int = None,
-                            temperature: float = None):
+    def generate_text(self, prompt: str, chat_history: list=[], max_output_tokens: int | None = None,
+                            temperature: float | None = None):
         
         if not self.client:
             self.logger.error("OpenAI client was not set")
@@ -71,7 +71,7 @@ class OpenAIProvider(LLMInterface):
         return response.choices[0].message.content
 
 
-    def embed_text(self, text: str, document_type: str = None):
+    def embed_text(self, text: str, document_type: str | None = None):
         
         if not self.client:
             self.logger.error("OpenAI client was not set")

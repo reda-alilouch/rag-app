@@ -24,7 +24,7 @@ router = APIRouter(
 async def upload_data(request: Request, project_id: str, file: UploadFile, app_settings: Settings = Depends(get_settings)):
 
     project_model = await ProjectModel.create_instance(
-        db_client=request.state.app.db_client
+        db_client=request.app.state.db_client
     )
 
     project = await project_model.get_project_or_create_one(project_id = project_id)
@@ -40,7 +40,7 @@ async def upload_data(request: Request, project_id: str, file: UploadFile, app_s
         )
 
     project_dir_path=ProjectController().get_project_path(project_id=project_id)
-    file_path, file_id=data_controller.generate_unique_filepath(original_filename=file.filename, project_id=project_id)
+    file_path, file_id=data_controller.generate_unique_filepath(original_filename = file.filename, project_id = project_id)
 
     try:
         async with aiofiles.open(file_path, 'wb') as f:
@@ -55,7 +55,7 @@ async def upload_data(request: Request, project_id: str, file: UploadFile, app_s
         )
 
     asset_model = await AssetModel.create_instance(
-        db_client = request.app.db_client
+        db_client = request.app.state.db_client
     )
 
     asset_resource = Asset(
@@ -84,7 +84,7 @@ async def process_endpoint(request: Request,project_id:str, process_request: Pro
     do_reset = process_request.do_reset
 
     project_model = await ProjectModel.create_instance(
-        db_client=request.state.app.db_client
+        db_client=request.app.state.db_client
     )
 
     project = await project_model.get_project_or_create_one(project_id = project_id)
@@ -92,7 +92,7 @@ async def process_endpoint(request: Request,project_id:str, process_request: Pro
     projects_files_ids = {}
 
     asset_model = await AssetModel.create_instance(
-        db_client = request.app.db_client
+        db_client = request.app.state.db_client
     )
 
     if process_request.file_id:
@@ -140,7 +140,7 @@ async def process_endpoint(request: Request,project_id:str, process_request: Pro
     no_files = 0
 
     chunk_model = await DataChunkModel.create_instance(
-        db_client=request.state.app.db_client
+        db_client=request.app.state.db_client
     )
 
     if do_reset == 1:

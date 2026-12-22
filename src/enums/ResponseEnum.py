@@ -14,3 +14,4 @@ class ResponseSignal(Enum):
     PROJECT_NOT_FOUND_ERROR = "project not found"
     INSERT_INTO_VECTOR_ERROR = "insert into vector error"
     INSERT_INTO_VECTOR_SUCCESS = "insert into vector success"
+    VECTORDB_COLLECTION_RETRIEVED = "vectordb collection retrieved"

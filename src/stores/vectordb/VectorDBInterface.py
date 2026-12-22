@@ -36,15 +36,15 @@ class VectorDBInterface(ABC):
 
     @abstractmethod
     def insert_one(self, collection_name: str, text: str, 
-                                vector: list, metadata: dict = None, 
-                                record_id: str = None):
+                                vector: list, metadata: dict | None = None, 
+                                record_id: str | None = None):
         
         pass
 
     @abstractmethod
     def insert_many(self, collection_name: str, texts: list, 
-                                vectors: list, metadata: list = None, 
-                                record_id: list = None, batch_size: int = 50):
+                                vectors: list, metadata: list | None = None, 
+                                record_id: list | None = None, batch_size: int = 50):
         
         pass
 

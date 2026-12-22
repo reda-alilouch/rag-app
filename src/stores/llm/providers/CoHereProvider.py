@@ -37,7 +37,7 @@ class CoHereProvider(LLMInterface):
             return text[:self.default_input_max_characters].strip()
         
     def generate_text(self, prompt: str, chat_history: list=[], 
-                          max_output_tokens: int = None, temperature: float = None):
+                          max_output_tokens: int | None = None, temperature: float | None = None):
             
         if not self.client:
             self.logger.error("CoHere client was not set")
@@ -64,7 +64,7 @@ class CoHereProvider(LLMInterface):
 
         return response.text
         
-    def embed_text(self, text: str, document_type: str = None):
+    def embed_text(self, text: str, document_type: str | None = None):
 
         if not self.client:
             self.logger.error("CoHere client was not set")

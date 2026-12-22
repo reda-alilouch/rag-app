@@ -1,5 +1,5 @@
-from enums.LLMEnum import DocumentTypeEnum
-from models.db_schemas import DataChunk, Project
+from src.enums import DocumentTypeEnum
+from src.models.db_schemas import DataChunk, Project
 from .BaseController import BaseController
 from typing import List
 
@@ -27,7 +27,8 @@ class NlpController(BaseController):
 
         return collection_info
 
-    def index_into_vector_db(self, project: Project, chunks: List[DataChunk], do_reset: bool = False):
+    def index_into_vector_db(self, project: Project, chunks: List[DataChunk],
+                             chunks_ids: list[int], do_reset: bool = False):
 
         #step 1: get collection name
         collection_name = self.create_collection_name(project_id = project.project_id)
@@ -53,10 +54,11 @@ class NlpController(BaseController):
 
         #step 4: insert to db
         _ = self.vectordb_client.insert_many(
-            collection_name = collection_many,
+            collection_name = collection_name,
             texts = texts,
             metadata = metadata,
-            vectors = vectors
+            vectors = vectors,
+            record_ids = chunks_ids
         )
 
         return True

@@ -39,7 +39,7 @@ class QdrantProvider(VectorDBInterface):
 
     def delete_collection(self, collection_name: str):
 
-        if self.is_collection_existed(collection_name)
+        if self.is_collection_existed(collection_name):
             return self.client.delete_collection(collection_name = collection_name)
 
     def create_collection(self, collection_name: str,
@@ -76,6 +76,7 @@ class QdrantProvider(VectorDBInterface):
                 collection_name = collection_name,
                 records = [
                     models.Record(
+                        id = [record_id],
                         vector = vector,
                         payload = {
                             "text": text, "metadata": metadata
@@ -91,8 +92,8 @@ class QdrantProvider(VectorDBInterface):
         return True
 
     def insert_many(self, collection_name: str, texts: list, 
-                    vectors: list, metadata: list = None, 
-                    record_id: list = None, batch_size: int = 50):
+                    vectors: list, metadata: list | None = None, 
+                    record_ids: list | None = None, batch_size: int = 50):
         
         if metadata is None:
             metadata = [None] * len(texts)
@@ -106,17 +107,16 @@ class QdrantProvider(VectorDBInterface):
             batch_texts = texts[i:batch_end]
             batch_vectors = vectors[i:batch_end]
             batch_metadata = metadata[i:batch_end]
+            batch_record_ids = record_ids[i:batch_end]
 
             batch_records = [
-
-                [
                     models.Record(
+                        id = batch_record_ids[x],
                         vector = batch_vectors[x],
                         payload = {
                             "text": batch_texts[x], "metadata": batch_metadata[x]
                         }
                     )
-                ]
 
                 for x in range(len(batch_texts))
             ]

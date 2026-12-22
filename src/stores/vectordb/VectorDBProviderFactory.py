@@ -1,6 +1,6 @@
-from enums import VectorDBEnum
+from src.enums import VectorDBEnum
 from .providers import QdrantProvider
-from controllers import BaseController
+from src.controllers import BaseController
 
 class VectorDBProviderFactory:
     def __init__(self, config):

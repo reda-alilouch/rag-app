@@ -34,16 +34,16 @@ async def lifespan(app: FastAPI):
             model_id=setting.EMBEDDING_MODEL_ID,
             embedding_size=setting.EMBEDDING_MODEL_SIZE
         )
-
-        yield
-
+        
         vectordb_provider_factory = VectorDBProviderFactory(setting)
 
         app.state.vectordb_client = vectordb_provider_factory.create(
-            provider = setting.VECTOR_DB_BACKEND
+            provider=setting.VECTOR_DB_BACKEND
         )
 
         app.state.vectordb_client.connect()
+
+        yield
 
     finally:
         app.state.mongo_conn.close()
