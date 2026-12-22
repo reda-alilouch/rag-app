@@ -76,7 +76,7 @@ class CoHereProvider(LLMInterface):
 
         input_type = CoHereEnum.DOCUMENT
 
-        if document_type == DocumentTypeEnum.QUERY:
+        if document_type == DocumentTypeEnum.QUERY.value:
             input_type = CoHereEnum.QUERY
 
         response = self.client.embed(

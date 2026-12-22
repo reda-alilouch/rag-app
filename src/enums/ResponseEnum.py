@@ -15,3 +15,6 @@ class ResponseSignal(Enum):
     INSERT_INTO_VECTOR_ERROR = "insert into vector error"
     INSERT_INTO_VECTOR_SUCCESS = "insert into vector success"
     VECTORDB_COLLECTION_RETRIEVED = "vectordb collection retrieved"
+    VECTORDB_SEARCH_SUCCESS = "vectordb search success"
+    VECTORDB_SEARCH_ERROR = "vectordb search error"
+    

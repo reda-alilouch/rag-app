@@ -1,7 +1,7 @@
 from fastapi import FastAPI, APIRouter, status, Request 
 from fastapi.responses import JSONResponse
 from src.enums import ResponseSignal
-from src.schemas import PushRequest
+from src.schemas import PushRequest, SearchRequest
 from src.models import ProjectModel, DataChunkModel
 from src.controllers import NlpController
 import logging
@@ -82,8 +82,8 @@ async def index_project(request: Request, project_id: str, push_request: PushReq
             } 
         )
 
-@router.get("/index/push/{project_id}")
-async def get_project_index_info(request: Request, project_id: str, push_request: PushRequest):
+@router.get("/index/info/{project_id}")
+async def get_project_index_info(request: Request, project_id: str):
 
     project_model = await ProjectModel.create_instance(
         db_client = request.app.state.db_client
@@ -93,14 +93,6 @@ async def get_project_index_info(request: Request, project_id: str, push_request
         project_id = project_id
     )
 
-    if not project:
-        return JSONResponse(
-            status_code = status.HTTP_400_BAD_REQUEST,
-            content = {
-                "message": ResponseSignal.PROJECT_NOT_FOUND_ERROR.value
-            } 
-        )
-
     nlp_controller = NlpController(
         vectordb_client = request.app.state.vectordb_client,
         generation_client = request.app.state.generation_client,
@@ -108,10 +100,50 @@ async def get_project_index_info(request: Request, project_id: str, push_request
     )
 
     collection_info = nlp_controller.get_vector_db_collection_info(project = project)
+    print(collection_info)
+    return JSONResponse(
+        content = {
+            "message": ResponseSignal.VECTORDB_COLLECTION_RETRIEVED.value,
+            "collection info": collection_info
+        } 
+    )
+
+@router.post("/index/search/{project_id}")
+async def get_project_index_info(request: Request, project_id: str, search_request: SearchRequest):
+
+    project_model = await ProjectModel.create_instance(
+        db_client = request.app.state.db_client
+    )
+
+    project = await project_model.get_project_or_create_one(
+        project_id = project_id
+    )
+
+    nlp_controller = NlpController(
+        vectordb_client = request.app.state.vectordb_client,
+        generation_client = request.app.state.generation_client,
+        embedding_client = request.app.state.embedding_client
+    )
+
+    results = nlp_controller.search_vector_db_collection(
+        project = project,
+        text = search_request.text,
+        limit = search_request.limit
+    )
+
+    print(results)
+
+    if not results:
+        return JSONResponse(
+            status_code = status.HTTP_400_BAD_REQUEST,
+            content={
+                "message": ResponseSignal.VECTORDB_SEARCH_ERROR.value
+            }            
+        )
 
     return JSONResponse(
         content = {
-            "message": ResponseSignal..value,
-            "collection info": collection_info
+            "message": ResponseSignal.VECTORDB_SEARCH_SUCCESS.value,
+            "results": results
         } 
     )

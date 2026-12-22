@@ -1,6 +1,4 @@
-from typing import List
-
-from httpx2 import query
+from typing import List, Optional, cast
 from qdrant_client import models, QdrantClient
 from ..VectorDBInterface import VectorDBInterface
 import logging
@@ -10,7 +8,7 @@ class QdrantProvider(VectorDBInterface):
 
     def __init__(self, db_path: str, distance_methode: str):
 
-        self.client = None
+        self.client: Optional[QdrantClient] = None
         self.db_path = db_path
         self.distance_methode = distance_methode
 
@@ -22,14 +20,21 @@ class QdrantProvider(VectorDBInterface):
 
         self.logger = logging.getLogger(__name__)
 
+    def _get_client(self) -> QdrantClient:
+        if self.client is None:
+            raise RuntimeError("Qdrant client is not connected")
+
+        return self.client
+
     def connect(self):
-        self.client = QdrantClient(path = self.db_path)
+        self.client = QdrantClient(path=self.db_path)
 
     def disconnect(self):
         self.client = None
 
     def is_collection_existed(self, collection_name: str) -> bool:
         return self.client.collection_exists(collection_name = collection_name)
+
 
     def list_all_collections(self) -> List:
         return self.client.get_collections()
@@ -64,8 +69,8 @@ class QdrantProvider(VectorDBInterface):
         return False
 
     def insert_one(self, collection_name: str, text: str, 
-                    vector: list, metadata: dict = None, 
-                    record_id: str = None):
+                    vector: list, metadata: dict| None = None, 
+                    record_id: str | None = None):
 
         if not self.is_collection_existed(collection_name):
             self.logger.error(f"can not insert new record to non existed collection {collection_name}")
@@ -134,7 +139,7 @@ class QdrantProvider(VectorDBInterface):
         return True
 
     def search_by_vector(self, collection_name: str, vector: list, limit: int = 5):
-        return self.client.search(
+        return self.client.query_points(
             collection_name = collection_name,
             query_vector = vector,
             limit = limit
