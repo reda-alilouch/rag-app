@@ -3,6 +3,7 @@ from qdrant_client import models, QdrantClient
 from ..VectorDBInterface import VectorDBInterface
 import logging
 from ....enums import DistanceMethodEnum
+from src.models.db_schemas import RetrievdDocument
 
 class QdrantProvider(VectorDBInterface):
 
@@ -140,15 +141,21 @@ class QdrantProvider(VectorDBInterface):
 
     def search_by_vector(self, collection_name: str, vector: list, limit: int = 5):
         client = self._get_client()
-
-        collection_info = client.get_collection(collection_name)
-
-        print("Collection:", collection_name)
-        print("Dimension:", collection_info.config.params.vectors.size)
-        print("Query vector dimension:", len(vector))
-
-        return client.query_points(
+       
+        results = client.query_points(
             collection_name=collection_name,
             query=vector,
             limit=limit
         ).points
+    
+        if not results or len(results) == 0:
+            return None
+
+        return [
+
+            RetrievdDocument(**{
+                "score": result.score,
+                "text": result.payload["text"]
+            })
+            for result in results
+        ]
