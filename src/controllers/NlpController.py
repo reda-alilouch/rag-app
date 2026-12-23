@@ -70,18 +70,30 @@ class NlpController(BaseController):
 
         collection_name = self.create_collection_name(project_id = project.project_id)
 
+        print("STEP 1: Generating query embedding")
+
         vector = self.embedding_client.embed_text(
                 text = text, document_type = DocumentTypeEnum.QUERY.value
             )
 
         if not vector or len(vector) == 0:
+            print("ERROR: Embedding returned None")
             return False
+
+        print("STEP 2: Embedding generated")
+        print("Vector dimension:", len(vector))
+
+        print("STEP 3: Searching Qdrant")
 
         results = self.vectordb_client.search_by_vector(
             collection_name = collection_name,
             vector = vector,
             limit = limit
         )
+
+        print("STEP 4: Qdrant search completed")
+        print("Results:", results)
+
         if not results:
             return False
 

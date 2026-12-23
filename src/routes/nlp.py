@@ -128,7 +128,7 @@ async def get_project_index_info(request: Request, project_id: str, search_reque
     results = nlp_controller.search_vector_db_collection(
         project = project,
         text = search_request.text,
-        limit = search_request.limit
+        limit = search_request.limit or 10
     )
 
     print(results)

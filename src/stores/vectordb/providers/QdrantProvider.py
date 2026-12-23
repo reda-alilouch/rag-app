@@ -115,21 +115,21 @@ class QdrantProvider(VectorDBInterface):
             batch_record_ids = record_ids[i:batch_end]
 
             batch_records = [
-                    models.Record(
-                        id = batch_record_ids[x],
-                        vector = batch_vectors[x],
-                        payload = {
-                            "text": batch_texts[x], "metadata": batch_metadata[x]
-                        }
-                    )
+                models.PointStruct(
+                    id = batch_record_ids[x],
+                    vector = batch_vectors[x],
+                    payload = {
+                        "text": batch_texts[x], "metadata": batch_metadata[x]
+                    }
+                )
 
                 for x in range(len(batch_texts))
             ]
 
             try:
-                _ = self.client.upload_records(
+                _ = self.client.upsert(
                     collection_name = collection_name,
-                    records = batch_records
+                    points = batch_records
                 )
 
             except Exception as e:
@@ -139,8 +139,16 @@ class QdrantProvider(VectorDBInterface):
         return True
 
     def search_by_vector(self, collection_name: str, vector: list, limit: int = 5):
-        return self.client.query_points(
-            collection_name = collection_name,
-            query_vector = vector,
-            limit = limit
-        )
+        client = self._get_client()
+
+        collection_info = client.get_collection(collection_name)
+
+        print("Collection:", collection_name)
+        print("Dimension:", collection_info.config.params.vectors.size)
+        print("Query vector dimension:", len(vector))
+
+        return client.query_points(
+            collection_name=collection_name,
+            query=vector,
+            limit=limit
+        ).points

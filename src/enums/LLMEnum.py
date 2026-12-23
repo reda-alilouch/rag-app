@@ -3,6 +3,7 @@ from enum import Enum
 class LLMEnum(Enum):
     OPENAI = "OPENAI"
     COHERE = "COHERE"
+    VOYAGE = "VOYAGE"
 
 class OpenAIEnum(Enum):
     SYSTEM = "system"
