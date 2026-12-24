@@ -1,1 +1,1 @@
-from templates_parser import TemplateParser
+from .templates_parser import TemplateParser

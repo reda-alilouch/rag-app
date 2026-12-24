@@ -1,9 +1,7 @@
-from enums.LLMEnum import OllamaRoleEnum
-
 from ..LLMInterface import LLMInterface
 import logging
 import httpx
-from ....enums import DocumentTypeEnum
+from ....enums import OllamaRoleEnum
 
 class OllamaProvider(LLMInterface):
 
@@ -19,14 +17,12 @@ class OllamaProvider(LLMInterface):
         self.embedding_model_id = None
         self.embedding_size = None
 
-        self.client = httpx.Client(timeout=30.0)
+        self.client = httpx.Client(timeout=60.0)
         self.enum = OllamaRoleEnum
         self.logger = logging.getLogger(__name__)
 
     def set_generation_model(self, model_id: str):
-        self.logger.warning(
-            "Text generation is not configured for OllamaProvider"
-        )
+        self.generation_model_id = model_id
 
     def set_embedding_model(self, model_id: str, embedding_size: int):
 
@@ -40,10 +36,70 @@ class OllamaProvider(LLMInterface):
                       max_output_tokens: int | None = None,
                       temperature: float | None = None):
 
-        self.logger.warning(
-            "Text generation is not implemented in OllamaProvider"
-        )
-        return None
+        if not self.generation_model_id:
+            self.logger.error("Generation model for Ollama was not set")
+            return None
+
+        try:
+            messages = []
+
+            for message in chat_history:
+                role = message.get("role")
+                content = message.get("content", message.get("text"))
+
+                if role and content is not None:
+                    messages.append({
+                        "role": role,
+                        "content": content
+                    })
+
+            messages.append({
+                "role": "user",
+                "content": content
+            })
+
+            payload = {
+                "model": self.generation_model_id,
+                "messages": messages,
+                "stream": False
+            }
+
+            options = {}
+
+            if max_output_tokens is not None:
+                options["num_predict"] = max_output_tokens
+
+            if temperature is not None:
+                options["temperature"] = temperature
+
+            if options:
+                payload["options"] = options
+
+            response = self.client.post(
+                url=f"{self.api_url}/api/chat",
+                json=payload
+            )
+
+            response.raise_for_status()
+
+            data = response.json()
+
+            answer = data.get("message", {}).get("content")
+
+            if not answer:
+                self.logger.error("Ollama returned an empty response")
+                return None
+
+            return answer
+
+        except httpx.HTTPError as e:
+            self.logger.exception(f"Ollama generation error: {e}")
+            return None
+
+        except (ValueError, KeyError, TypeError) as e:
+            self.logger.exception(f"Invalid Ollama response: {e}")
+            return None 
+
 
     def embed_text(self, text: str, document_type: str | None = None):
 

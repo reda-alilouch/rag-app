@@ -170,7 +170,7 @@ async def answer_rag(request: Request, project_id: str, search_request: SearchRe
     answer, full_prompt, chat_history = nlp_controller.answer_rag_question(
         project = project,
         query = search_request.text,
-        limit = search_request.limit
+        limit = search_request.limit or 10
     )
 
     if not answer:
@@ -183,7 +183,7 @@ async def answer_rag(request: Request, project_id: str, search_request: SearchRe
 
     return JSONResponse(
         content={
-            "message": ResponseSignal.RAG_ANSWER_SUCCESS.value
+            "message": ResponseSignal.RAG_ANSWER_SUCCESS.value,
             "answer": answer, 
             "full_prompt": full_prompt, 
             "chat_history": chat_history

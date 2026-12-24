@@ -114,10 +114,14 @@ class NlpController(BaseController):
             for idx, doc in enumerate(retrieved_documents)
         ])
 
-        footer_prompt = self.template_parser.get("rag", "footer_prompt")
+        footer_prompt = self.template_parser.get(
+                "rag",
+                "footer_prompt",
+                {"query": query}
+            )
 
         chat_history = [
-            self.generation_client.construct_prompt(
+            self.generation_client.constructor_prompt(
                 prompt = system_prompt,
                 role = self.generation_client.enum.SYSTEM.value                                                                                                                                                                                                                                                                                                                                                                                                                                           
             )
@@ -129,5 +133,7 @@ class NlpController(BaseController):
             prompt = full_prompt,
             chat_history = chat_history
         )
+
+        print(f"answer: {answer}", full_prompt, chat_history)
 
         return answer, full_prompt, chat_history
