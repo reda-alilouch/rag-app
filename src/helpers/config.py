@@ -30,9 +30,12 @@ class Settings(BaseSettings):
     GENERATION_DAFAULT_MAX_TOKENS: int | None = None
     GENERATION_DAFAULT_TEMPERATURE: float | None = None
 
-    VECTOR_DB_BACKEND : str
-    VECTOR_DB_PATH : str
+    VECTOR_DB_BACKEND: str
+    VECTOR_DB_PATH: str
     VECTOR_DB_DISTANCE_METHOD: str | None = None
+
+    PRIMARY_LANG: str
+    DEFAULT_LANG: str
 
 
     class Config:
