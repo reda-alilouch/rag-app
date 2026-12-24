@@ -1,8 +1,8 @@
 from string import Template
 
-### RAG PROMPTS ###
+#### RAG PROMPTS ####
 
-### SYSTEM ###
+#### System ####
 
 system_prompt = Template("\n".join([
     "You are an assistant to generate a response for the user.",
@@ -26,5 +26,8 @@ document_prompt = Template(
 #### Footer ####
 footer_prompt = Template("\n".join([
     "Based only on the above documents, please generate an answer for the user.",
+    "## Question:",
+    "$query",
+    "",
     "## Answer:",
 ]))
