@@ -3,9 +3,7 @@ from contextlib import asynccontextmanager
 from src.routes import base, data, nlp
 from motor.motor_asyncio import AsyncIOMotorClient
 from src.helpers.config import get_settings
-from src.stores.llm.LLMProviderFactory import LLMProviderFactory
-from src.stores.vectordb.VectorDBProviderFactory import VectorDBProviderFactory
-
+from src.stores import LLMProviderFactory, VectorDBProviderFactory, TemplateParser
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -42,6 +40,11 @@ async def lifespan(app: FastAPI):
         )
 
         app.state.vectordb_client.connect()
+
+        app.state.template_parser = TemplateParser(
+            language = setting.PRIMARY_LANG,
+            default_language = setting.DEFAULT_LANG
+        )
 
         yield
 

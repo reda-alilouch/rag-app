@@ -5,9 +5,9 @@ import cohere
 
 class CoHereProvider(LLMInterface):
 
-    def __init__(self, api_key: str, default_input_max_characters: int=1000,
-                    default_generation_max_output_tokens: int=1000,
-                    default_generation_temperature: float=0.1):
+    def __init__(self, api_key: str, default_input_max_characters: int = 1000,
+                    default_generation_max_output_tokens: int = 1000,
+                    default_generation_temperature: float = 0.1):
 
         self.api_key = api_key
         
@@ -20,6 +20,7 @@ class CoHereProvider(LLMInterface):
         self.embedding_model_id = None
         self.embedding_size = None
 
+        self.enum = CoHereEnum
         self.client = cohere.ClientV2(api_key = api_key)
 
         self.logger = logging.getLogger(__name__)

@@ -17,4 +17,5 @@ class ResponseSignal(Enum):
     VECTORDB_COLLECTION_RETRIEVED = "vectordb collection retrieved"
     VECTORDB_SEARCH_SUCCESS = "vectordb search success"
     VECTORDB_SEARCH_ERROR = "vectordb search error"
-    
+    RAG_ANSWER_ERROR = "rag answer error"
+    RAG_ANSWER_SUCCESS = "rag answer success"

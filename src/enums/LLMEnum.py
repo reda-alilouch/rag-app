@@ -18,8 +18,12 @@ class CoHereEnum(Enum):
 
     DOCUMENT = "search_document"
     QUERY = "search_query"
-    
 
+class OllamaRoleEnum(str, Enum):
+    SYSTEM = "system"
+    USER = "user"
+    ASSISTANT = "assistant"
+    
 class DocumentTypeEnum(Enum):
     DOCUMENT = "document"
     QUERY = "query"

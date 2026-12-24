@@ -6,12 +6,13 @@ from typing import List
 
 class NlpController(BaseController):
 
-    def __init__(self, vectordb_client, generation_client, embedding_client):
+    def __init__(self, vectordb_client, generation_client, embedding_client, template_parser):
         super().__init__()
 
         self.vectordb_client = vectordb_client
         self.generation_client = generation_client
         self.embedding_client = embedding_client
+        self.template_parser = template_parser
 
     def create_collection_name(self, project_id: str):
         return f"collection_{project_id}".strip()
@@ -71,20 +72,12 @@ class NlpController(BaseController):
 
         collection_name = self.create_collection_name(project_id = project.project_id)
 
-        print("STEP 1: Generating query embedding")
-
         vector = self.embedding_client.embed_text(
                 text = text, document_type = DocumentTypeEnum.QUERY.value
             )
 
         if not vector or len(vector) == 0:
-            print("ERROR: Embedding returned None")
             return False
-
-        print("STEP 2: Embedding generated")
-        print("Vector dimension:", len(vector))
-
-        print("STEP 3: Searching Qdrant")
 
         results = self.vectordb_client.search_by_vector(
             collection_name = collection_name,
@@ -92,15 +85,14 @@ class NlpController(BaseController):
             limit = limit
         )
 
-        print("STEP 4: Qdrant search completed")
-        print("Results:", results)
-
         if not results:
             return False
 
         return results                  
 
     def answer_rag_question(self, project: Project, query: str, limit: int = 10):
+        
+        answer, full_prompt, chat_history = None, None, None
 
         retrieved_documents = self.search_vector_db_collection(
             project = project,
@@ -108,7 +100,34 @@ class NlpController(BaseController):
             limit = limit
         )
 
-        if not retrieved_documents or len(retrieved_documents):
-            return None
+        if not retrieved_documents or len(retrieved_documents) == 0:
+            return answer, full_prompt, chat_history
 
-        system_prompt = ""
+        system_prompt = self.template_parser.get("rag", "system_prompt")
+
+        documents_prompts = "\n".join([
+
+            self.template_parser.get("rag", "document_prompt", {
+                "doc_num": idx + 1,
+                "chunk_text": doc.text
+            })
+            for idx, doc in enumerate(retrieved_documents)
+        ])
+
+        footer_prompt = self.template_parser.get("rag", "footer_prompt")
+
+        chat_history = [
+            self.generation_client.construct_prompt(
+                prompt = system_prompt,
+                role = self.generation_client.enum.SYSTEM.value                                                                                                                                                                                                                                                                                                                                                                                                                                           
+            )
+        ]
+
+        full_prompt = "\n\n".join([documents_prompts, footer_prompt])
+
+        answer = self.generation_client.generate_text(
+            prompt = full_prompt,
+            chat_history = chat_history
+        )
+
+        return answer, full_prompt, chat_history

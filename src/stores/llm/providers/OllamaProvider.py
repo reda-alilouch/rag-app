@@ -1,3 +1,5 @@
+from enums.LLMEnum import OllamaRoleEnum
+
 from ..LLMInterface import LLMInterface
 import logging
 import httpx
@@ -18,7 +20,7 @@ class OllamaProvider(LLMInterface):
         self.embedding_size = None
 
         self.client = httpx.Client(timeout=30.0)
-
+        self.enum = OllamaRoleEnum
         self.logger = logging.getLogger(__name__)
 
     def set_generation_model(self, model_id: str):
