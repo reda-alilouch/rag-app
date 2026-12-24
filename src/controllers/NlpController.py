@@ -43,7 +43,8 @@ class NlpController(BaseController):
         vectors = [
             
             self.embedding_client.embed_text(
-                text = text, document_type = DocumentTypeEnum.DOCUMENT.value
+                text = text, 
+                document_type = DocumentTypeEnum.DOCUMENT.value
             )
             for text in texts
         ]

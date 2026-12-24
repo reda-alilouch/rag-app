@@ -4,6 +4,7 @@ class LLMEnum(Enum):
     OPENAI = "OPENAI"
     COHERE = "COHERE"
     VOYAGE = "VOYAGE"
+    OLLAMA = "OLLAMA"
 
 class OpenAIEnum(Enum):
     SYSTEM = "system"
