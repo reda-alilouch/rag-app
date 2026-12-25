@@ -5,7 +5,7 @@ from datetime import datetime
 
 class Asset(BaseModel):
 
-    id: Optional[ObjectId] = Field(None, alias = "_id")
+    id: ObjectId | None = Field(default=None, alias="_id")
     asset_project_id: ObjectId
     asset_type: str = Field(..., min_length = 1)
     asset_name: str = Field(..., min_length = 1)

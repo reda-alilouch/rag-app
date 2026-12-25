@@ -34,7 +34,13 @@ class AssetModel(BaseDataModel):
 
     async def create_asset(self, asset: Asset):
 
-        result = await self.collection.insert_one(asset.dict(by_alias=True, exclude_unset=True))
+        asset_data = asset.model_dump(
+            by_alias=True,
+            exclude={"id"},
+            exclude_unset=True
+        )
+
+        result = await self.collection.insert_one(asset_data)
         asset.id = result.inserted_id
 
         return asset

@@ -151,11 +151,22 @@ class QdrantProvider(VectorDBInterface):
         if not results or len(results) == 0:
             return None
 
-        return [
+        documents = []
 
-            RetrievdDocument(**{
-                "score": result.score,
-                "text": result.payload["text"]
-            })
-            for result in results
-        ]
+        for result in results:
+            if not result.payload:
+                continue
+
+            text = result.payload.get("text")
+
+            if not text:
+                continue
+
+            documents.append(
+                RetrievdDocument(
+                    score = result.score,
+                    text = text
+                )
+            )
+
+        return documents or None

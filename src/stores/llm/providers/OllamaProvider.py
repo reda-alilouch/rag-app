@@ -17,7 +17,7 @@ class OllamaProvider(LLMInterface):
         self.embedding_model_id = None
         self.embedding_size = None
 
-        self.client = httpx.Client(timeout=60.0)
+        self.client = httpx.Client(timeout=120.0)
         self.enum = OllamaRoleEnum
         self.logger = logging.getLogger(__name__)
 

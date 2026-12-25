@@ -36,8 +36,14 @@ class DataChunkModel(BaseDataModel):
 
     async def create_chunk(self, chunk: DataChunk):
 
-        result = await self.collection.insert_one(chunk.dics(by_alias=True, exclude_unset=True))
-        chunk._id = result.inserted_id
+        chunk_data = chunk.model_dump(
+            by_alias=True,
+            exclude={"id"},
+            exclude_unset=True
+        )
+
+        result = await self.collection.insert_one(chunk_data)
+        chunk.id = result.inserted_id
 
         return chunk
 
@@ -59,7 +65,7 @@ class DataChunkModel(BaseDataModel):
             batch = chunks[i:i+batch_size]
 
             operations = [
-                InsertOne(chunk.dict(by_alias=True, exclude_unset=True))
+                InsertOne(chunk.model_dump(by_alias = True, exclude_none = True))
                 for chunk in batch
             ]
 

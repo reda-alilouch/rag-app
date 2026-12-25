@@ -35,12 +35,16 @@ async def upload_data(request: Request, project_id: str, file: UploadFile, app_s
 
     if not is_valid:
         return JSONResponse(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            content=response
+            status_code = status.HTTP_400_BAD_REQUEST,
+            content = response
         )
 
-    project_dir_path=ProjectController().get_project_path(project_id=project_id)
-    file_path, file_id=data_controller.generate_unique_filepath(original_filename = file.filename, project_id = project_id)
+    project_dir_path = ProjectController().get_project_path(project_id = project_id)
+
+    file_path, file_id = data_controller.generate_unique_filepath(
+        original_filename = file.filename, 
+        project_id = project_id
+    )
 
     try:
         async with aiofiles.open(file_path, 'wb') as f:
@@ -59,6 +63,7 @@ async def upload_data(request: Request, project_id: str, file: UploadFile, app_s
     )
 
     asset_resource = Asset(
+        _id = None,
         asset_project_id = project.id,
         asset_type = AssetTypeEnum.FILE.value,
         asset_name = file_id,
@@ -66,8 +71,6 @@ async def upload_data(request: Request, project_id: str, file: UploadFile, app_s
     )
 
     asset_record = await asset_model.create_asset(asset = asset_resource)
-
-
     
     return JSONResponse(
         content={
@@ -97,9 +100,8 @@ async def process_endpoint(request: Request,project_id:str, process_request: Pro
 
     if process_request.file_id:
         asset_record= await asset_model.get_asset_record(
-
-            asset_project_id=project.id,
-            asset_name=process_request.file_id
+            asset_project_id = project.id,
+            asset_name = process_request.file_id
         )
 
         if asset_record is None:
@@ -117,8 +119,8 @@ async def process_endpoint(request: Request,project_id:str, process_request: Pro
         
     else:
         project_files = await asset_model.get_all_project_assets(
-            asset_project_id=project.id,
-            asset_type=AssetTypeEnum.FILE.value
+            asset_project_id = project.id,
+            asset_type = AssetTypeEnum.FILE.value
         )
 
         projects_files_ids = {
@@ -134,52 +136,55 @@ async def process_endpoint(request: Request,project_id:str, process_request: Pro
             }
         )
 
-    process_controller = ProcessController(project_id=project_id)
+    process_controller = ProcessController(project_id = project_id)
 
     no_records = 0
     no_files = 0
 
     chunk_model = await DataChunkModel.create_instance(
-        db_client=request.app.state.db_client
+        db_client = request.app.state.db_client
     )
 
-    if do_reset == 1:
+    if do_reset:
         _ = await chunk_model.delete_chunk_by_project_id(
-            project_id=project.id
-        )        
+            project_id = project.id
+        )
 
     for asset_id, file_id in projects_files_ids.items():
         file_content = process_controller.get_file_content(file_id=file_id)
 
+        print("ASSET ID:", asset_id)
+        print("FILE ID:", file_id)
+            
         if file_content is None:
             logger.error(f"Error while processing file: {file_id}")
             continue
         
         file_chunks = process_controller.process_file_content(
-            file_content=file_content,
-            file_id=file_id,
-            chunk_size=chunk_size,
-            overlap_size=overlap_size
+            file_content = file_content,
+            file_id = file_id,
+            chunk_size = chunk_size,
+            overlap_size = overlap_size
         )
 
         if file_chunks is None or len(file_chunks) == 0:
             return JSONResponse(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                content={
-                    
+                status_code = status.HTTP_400_BAD_REQUEST,
+                content = {
                     "error": ResponseSignal.PROCESSING_FAILED.value, 
-                    "file_name":file_id, 
+                    "file_name": file_id, 
                 }
             )
         
         file_chunks_records = [
 
             DataChunk(
-                chunk_text=chunk.page_content,
-                chunk_metadata=chunk.metadata,
-                chunk_order=i+1,
-                chunk_project_id=project.id,
-                chunk_asset_id=asset_id
+                _id = None,
+                chunk_text = chunk.page_content,
+                chunk_metadata = chunk.metadata,
+                chunk_order = i+1,
+                chunk_project_id = project.id,
+                chunk_asset_id = asset_id
             )
             for i, chunk in enumerate(file_chunks)
         ]

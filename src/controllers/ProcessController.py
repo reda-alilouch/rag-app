@@ -6,6 +6,9 @@ from langchain_community.document_loaders import PyMuPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from src.enums import ExtensionEnum
 from src.enums import ResponseSignal
+import logging
+
+logger = logging.getLogger(__name__)
 
 class ProcessController(BaseController):
 
@@ -34,20 +37,19 @@ class ProcessController(BaseController):
             return PyMuPDFLoader(file_path)
 
         else:
-            return {
-                "error": ResponseSignal.FILE_EXTENSION_NOT_SUPPORTED.value
-            }
+            return None
     
     def get_file_content(self, file_id:str):
 
-        loader = self.get_file_loader(file_id=file_id)
+        loader = self.get_file_loader(file_id = file_id)
 
-        if loader:
-            return loader.load()
+        if loader is None:
+            logger.error("File loader not found or unsupported extension")
+            return None
 
-        return None
+        return loader.load()
 
-    def process_file_content(self, file_content:list, file_id: str, chunk_size:int=100, overlap_size:int=20):
+    def process_file_content(self, file_content: list, file_id: str, chunk_size: int | None = 100, overlap_size: int | None = 20):
 
         text_splitter = RecursiveCharacterTextSplitter(
             chunk_size=chunk_size,
