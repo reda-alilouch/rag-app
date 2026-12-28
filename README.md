@@ -65,3 +65,10 @@ rag application
    ```bash
    docker exec -it mongodb mongosh -u reda -p --authenticationDatabase admin
    ```
+7.Run Alembic Migrations
+   ```bash
+   alembic init alembic
+   cp alembic.ini.example alembic.ini 
+   alembic revision --autogenerate -m "initiale commit"
+   alembic upgrade head
+   ```

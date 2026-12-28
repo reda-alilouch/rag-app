@@ -21,7 +21,7 @@ class DataController(BaseController):
 
         return True, {"message": ResponseSignal.FILE_UPLOADED_SUCCESSFULLY.value}
         
-    def generate_unique_filepath(self, original_filename: str, project_id: str):
+    def generate_unique_filepath(self, original_filename: str, project_id: int):
         random_key = self.random_string()
         project_path= ProjectController().get_project_path(project_id=project_id)
 

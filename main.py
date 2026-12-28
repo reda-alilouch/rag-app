@@ -4,14 +4,20 @@ from src.routes import base, data, nlp
 from motor.motor_asyncio import AsyncIOMotorClient
 from src.helpers.config import get_settings
 from src.stores import LLMProviderFactory, VectorDBProviderFactory, TemplateParser
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
 
     setting = get_settings()
 
-    app.state.mongo_conn = AsyncIOMotorClient(setting.MONGODB_URL)
-    app.state.db_client = app.state.mongo_conn[setting.MONGODB_DATABASE]
+    postgres_conn = f"postgresql+asyncpg://{setting.POSTGRES_USERNAME}:{setting.POSTGRES_PASSWORD}@{setting.POSTGRES_HOST}:{setting.POSTGRES_PORT}/{setting.POSTGRES_MAIN_DATABASE}"
+
+    app.state.db_engine = create_async_engine(postgres_conn)
+
+    app.state.db_client = async_sessionmaker(
+        app.state.db_engine, class_ = AsyncSession, expire_on_commit = False
+    )
 
     try:
         llm_provider_factory = LLMProviderFactory(setting)
@@ -49,9 +55,8 @@ async def lifespan(app: FastAPI):
         yield
 
     finally:
-        app.state.mongo_conn.close()
+        await app.state.db_engine.dispose()
         app.state.vectordb_client.disconnect()
-
 
 app = FastAPI(lifespan=lifespan)
 

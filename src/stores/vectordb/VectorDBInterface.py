@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import List
 
-from src.models.db_schemas import RetrievdDocument
+from src.db_schemas import RetrievdDocument
 
 class VectorDBInterface(ABC):
 

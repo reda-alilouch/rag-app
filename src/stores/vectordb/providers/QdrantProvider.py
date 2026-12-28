@@ -3,7 +3,7 @@ from qdrant_client import models, QdrantClient
 from ..VectorDBInterface import VectorDBInterface
 import logging
 from ....enums import DistanceMethodEnum
-from src.models.db_schemas import RetrievdDocument
+from src.db_schemas import RetrievdDocument
 
 class QdrantProvider(VectorDBInterface):
 
@@ -143,9 +143,9 @@ class QdrantProvider(VectorDBInterface):
         client = self._get_client()
        
         results = client.query_points(
-            collection_name=collection_name,
-            query=vector,
-            limit=limit
+            collection_name = collection_name,
+            query = vector,
+            limit = limit
         ).points
     
         if not results or len(results) == 0:

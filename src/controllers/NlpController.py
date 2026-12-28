@@ -1,6 +1,6 @@
 import json
 from src.enums import DocumentTypeEnum
-from src.models.db_schemas import DataChunk, Project
+from src.db_schemas import Chunk, Project
 from .BaseController import BaseController
 from typing import List
 
@@ -14,7 +14,7 @@ class NlpController(BaseController):
         self.embedding_client = embedding_client
         self.template_parser = template_parser
 
-    def create_collection_name(self, project_id: str):
+    def create_collection_name(self, project_id: int):
         return f"collection_{project_id}".strip()
 
     def reset_vector_db_collection(self, project: Project):
@@ -31,7 +31,7 @@ class NlpController(BaseController):
             json.dumps(collection_info, default = lambda x: x.__dict__)
         )
 
-    def index_into_vector_db(self, project: Project, chunks: List[DataChunk],
+    def index_into_vector_db(self, project: Project, chunks: List[Chunk],
                              chunks_ids: list[int], do_reset: bool = False):
 
         #step 1: get collection name
@@ -109,7 +109,7 @@ class NlpController(BaseController):
 
             self.template_parser.get("rag", "document_prompt", {
                 "doc_num": idx + 1,
-                "chunk_text": doc.text
+                "chunk_text": self.generation_client.process_text(doc.text)
             })
             for idx, doc in enumerate(retrieved_documents)
         ])
@@ -133,7 +133,5 @@ class NlpController(BaseController):
             prompt = full_prompt,
             chat_history = chat_history
         )
-
-        print(f"answer: {answer}", full_prompt, chat_history)
 
         return answer, full_prompt, chat_history
