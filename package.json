@@ -1,0 +1,46 @@
+{
+  "name": "rag-app",
+  "version": "1.0.0",
+  "description": "rag application",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+
+    "dev": "concurrently -k -n BACKEND,FRONTEND \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "cd backend && bash -lc 'source ~/miniconda3/etc/profile.d/conda.sh && conda activate rag-app && uvicorn main:app --reload --host 0.0.0.0 --port 8000'",
+    "dev:frontend": "cd frontend && npm run dev",
+
+    "build": "npm run build:frontend && npm run build:backend",
+    "build:frontend": "cd frontend && npm run build",
+    "build:backend": "cd backend && bash -lc 'source ~/miniconda3/etc/profile.d/conda.sh && conda activate rag-app && python -m compileall -q .'",
+
+    "test": "npm run test:frontend && npm run test:backend",
+    "test:frontend": "cd frontend && npm run test",
+    "test:backend": "cd backend && bash -lc 'source ~/miniconda3/etc/profile.d/conda.sh && conda activate rag-app && pytest -v'",
+
+    "lint": "npm run lint:frontend && npm run lint:backend",
+    "lint:frontend": "cd frontend && npm run lint",
+    "lint:backend": "cd backend && bash -lc 'source ~/miniconda3/etc/profile.d/conda.sh && conda activate rag-app && ruff check .'",
+
+    "format": "npm run format:frontend",
+    "format:check": "npm run format:check:frontend",
+    "format:frontend": "cd frontend && npm run format",
+    "format:check:frontend": "cd frontend && npm run format:check"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/reda-alilouch/rag-app.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/reda-alilouch/rag-app/issues"
+  },
+  "homepage": "https://github.com/reda-alilouch/rag-app#readme",
+  "devDependencies": {
+    "concurrently": "^10.1.0",
+    "prettier": "^3.10.3"
+  }
+}

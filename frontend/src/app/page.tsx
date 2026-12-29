@@ -1,5 +1,5 @@
+import InputPanel from "@/components/ InputPanel";
+
 export default function Home() {
-  return (
-    
-  );
+  return <InputPanel />;
 }
