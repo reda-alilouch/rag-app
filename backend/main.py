@@ -5,6 +5,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from src.helpers.config import get_settings
 from src.stores import LLMProviderFactory, VectorDBProviderFactory, TemplateParser
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+from fastapi.middleware.cors import CORSMiddleware
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -39,13 +40,13 @@ async def lifespan(app: FastAPI):
             embedding_size=setting.EMBEDDING_MODEL_SIZE
         )
         
-        vectordb_provider_factory = VectorDBProviderFactory(setting)
+        vectordb_provider_factory = VectorDBProviderFactory(config = setting, db_client = app.state.db_client)
 
         app.state.vectordb_client = vectordb_provider_factory.create(
             provider=setting.VECTOR_DB_BACKEND
         )
 
-        app.state.vectordb_client.connect()
+        await app.state.vectordb_client.connect()
 
         app.state.template_parser = TemplateParser(
             language = setting.PRIMARY_LANG,
@@ -55,10 +56,22 @@ async def lifespan(app: FastAPI):
         yield
 
     finally:
-        await app.state.db_engine.dispose()
-        app.state.vectordb_client.disconnect()
+        app.state.db_engine.dispose()
+        await app.state.vectordb_client.disconnect()
 
 app = FastAPI(lifespan=lifespan)
+
+origins = [
+    "http://localhost:3000"
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(base.router)
 app.include_router(data.router)

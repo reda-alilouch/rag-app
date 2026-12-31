@@ -39,13 +39,14 @@ class Settings(BaseSettings):
     VECTOR_DB_BACKEND: str
     VECTOR_DB_PATH: str
     VECTOR_DB_DISTANCE_METHOD: str | None = None
+    VECTOR_DB_PGVEC_INDEX_THRESHOLD: int
 
     PRIMARY_LANG: str
     DEFAULT_LANG: str
 
 
     class Config:
-        env_file=".env"
+        env_file = ".env"
 
 def get_settings():
     return Settings()

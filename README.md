@@ -27,11 +27,11 @@ rag application
    ```bash
    uvicorn main:app --reload
    ```
-6.Run Docker file:
+6. Run Docker file:
    ```bash
    docker compose up --build
    ```
-7.Execute MongoDB:
+7. Execute MongoDB:
 rag application
 
 # Requirements
@@ -61,11 +61,11 @@ rag application
    ```bash
    uvicorn main:app --reload --reload-dir src
    ```
-6.Run Docker file:
+6. Run Docker file:
    ```bash
    docker exec -it mongodb mongosh -u reda -p --authenticationDatabase admin
    ```
-7.Run Alembic Migrations
+7. Run Alembic Migrations
    ```bash
    alembic init alembic
    cp alembic.ini.example alembic.ini 

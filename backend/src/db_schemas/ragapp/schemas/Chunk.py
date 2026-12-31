@@ -30,6 +30,6 @@ class Chunk(SQLAlchemyBase):
         Index('ix_chunk_asset_id', chunk_asset_id),
     )
     
-class RetrievdDocument(BaseModel):
+class RetrievedDocument(BaseModel):
     text: str
     score: float

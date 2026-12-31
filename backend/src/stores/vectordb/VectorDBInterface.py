@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from typing import List
 
-from src.db_schemas import RetrievdDocument
+from src.db_schemas import RetrievedDocument
 
 class VectorDBInterface(ABC):
 
@@ -45,11 +45,11 @@ class VectorDBInterface(ABC):
 
     @abstractmethod
     def insert_many(self, collection_name: str, texts: list, 
-                                vectors: list, metadata: list | None = None, 
-                                record_id: list | None = None, batch_size: int = 50):
+                                vectors: List, metadata: List | None = None, 
+                                record_ids: List | None = None, batch_size: int = 50):
         
         pass
 
     @abstractmethod
-    def search_by_vector(self, collection_name: str, vector: list, limit: int) -> [RetrievdDocument]:
+    def search_by_vector(self, collection_name: str, vector: list, limit: int) -> [RetrievedDocument]:
         pass

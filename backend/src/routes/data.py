@@ -2,7 +2,7 @@ from fastapi import FastAPI, APIRouter, Depends, UploadFile, status, Request
 from fastapi.responses import JSONResponse
 import os
 from src.helpers.config import get_settings, Settings
-from src.controllers import DataController, ProjectController, ProcessController
+from src.controllers import DataController, ProjectController, ProcessController, NlpController
 from src.enums import ResponseSignal
 from src.enums import AssetTypeEnum
 import aiofiles
@@ -86,10 +86,18 @@ async def process_endpoint(request: Request,project_id: int, process_request: Pr
     do_reset = process_request.do_reset
 
     project_model = await ProjectModel.create_instance(
-        db_client=request.app.state.db_client
+        db_client = request.app.state.db_client
     )
 
     project = await project_model.get_project_or_create_one(project_id = project_id)
+
+    nlp_controller = NlpController(
+        vectordb_client = request.app.state.vectordb_client,
+        generation_client = request.app.state.generation_client,
+        embedding_client = request.app.state.embedding_client,
+        template_parser = request.app.state.template_parser
+        
+    )
 
     projects_files_ids = {}
 
@@ -145,6 +153,10 @@ async def process_endpoint(request: Request,project_id: int, process_request: Pr
     )
 
     if do_reset:
+        collection_name = nlp_controller.create_collection_name(project_id = project.project_id)
+
+        _ = await request.app.state.vectordb_client.delete_collection(collection_name = collection_name)
+
         _ = await chunk_model.delete_chunk_by_project_id(
             project_id = project.project_id
         )

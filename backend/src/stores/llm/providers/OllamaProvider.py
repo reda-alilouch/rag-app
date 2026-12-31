@@ -1,3 +1,4 @@
+from typing import List, Union
 from ..LLMInterface import LLMInterface
 import logging
 import httpx
@@ -17,7 +18,7 @@ class OllamaProvider(LLMInterface):
         self.embedding_model_id = None
         self.embedding_size = None
 
-        self.client = httpx.Client(timeout=120.0)
+        self.client = httpx.Client(timeout=1400.0)
         self.enum = OllamaRoleEnum
         self.logger = logging.getLogger(__name__)
 
@@ -101,11 +102,14 @@ class OllamaProvider(LLMInterface):
             return None 
 
 
-    def embed_text(self, text: str, document_type: str | None = None):
+    def embed_text(self, text: Union[str, List[str]], document_type: str | None = None):
 
         if not self.client:
             self.logger.error("Ollama client was not set")
             return None
+
+        if isinstance(text, str):
+            text = [text]
 
         if not self.embedding_model_id:
             self.logger.error("Embedding model for Ollama was not set")
@@ -116,31 +120,27 @@ class OllamaProvider(LLMInterface):
                 url=f"{self.api_url}/api/embed",
                 json={
                     "model": self.embedding_model_id,
-                    "input": self.process_text(text)
+                    "input": [self.process_text(t) for t in text],
                 }
             )
 
             response.raise_for_status()
-
             data = response.json()
 
-            if not data or not data.get("embeddings"):
+            embeddings = data.get("embeddings")
+
+            if not embeddings:
                 self.logger.error("Error while embedding text with Ollama")
                 return None
 
-            vector = data["embeddings"][0]
-
-            if len(vector) != self.embedding_size:
-                self.logger.error(
-                    f"Embedding dimension mismatch: "
-                    f"expected {self.embedding_size}, received {len(vector)}"
-                )
+            if len(embeddings) != len(text):
+                self.logger.error("Embedding count does not match input count")
                 return None
 
-            return vector
+            return embeddings
 
-        except httpx.HTTPError as e:
-            self.logger.error(f"Ollama embedding error: {e}")
+        except Exception as e:
+            self.logger.error(f"Error while embedding text with Ollama: {e}")
             return None
 
     def constructor_prompt(self, prompt: str, role: str):
