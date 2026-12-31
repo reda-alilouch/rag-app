@@ -2,7 +2,17 @@
 
 import { useRef, useState } from "react";
 
-export default function ChatInput() {
+interface ChatInputProps {
+  value: string;
+  onChange: (value: string) => void;
+  onFilesSelected: (files: File[]) => void;
+}
+
+export default function ChatInput({
+  value,
+  onChange,
+  onFilesSelected,
+}: ChatInputProps) {
   const [text, setText] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -17,17 +27,14 @@ export default function ChatInput() {
     }
   };
 
-  const handlePaste = (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
-    const items = event.clipboardData.items;
+  const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const pastedFiles = Array.from(e.clipboardData.items)
+      .filter((item) => item.kind === "file")
+      .map((item) => item.getAsFile())
+      .filter((file): file is File => file !== null);
 
-    for (const item of items) {
-      if (item.kind === "file") {
-        const file = item.getAsFile();
-
-        if (file) {
-          console.log(file);
-        }
-      }
+    if (pastedFiles.length > 0) {
+      onFilesSelected(pastedFiles);
     }
   };
 
