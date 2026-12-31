@@ -27,7 +27,7 @@ export default function ChatPage() {
         <></>
       )}
 
-      <InputPanel onSubmit={handleSubmit} />
+      <InputPanel onSubmit={handleSubmit} isLoading={chat.isPending} />
     </>
   );
 }

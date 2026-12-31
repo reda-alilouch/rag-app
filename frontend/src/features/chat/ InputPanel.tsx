@@ -2,44 +2,40 @@
 
 import { useState } from "react";
 import { ArrowUp } from "lucide-react";
-
 import ChatInput from "./ChatInput";
 import Button from "@/components/ui/Button";
 import MoreOptions from "./MoreOptions";
 import FileInput from "@/features/chat/FileInput";
+import { ChatRequest } from "@/types/chat.types";
 
 interface InputPanelProps {
-  onSubmit: (data: { question: string; files: File[] }) => Promise<void>;
+  onSubmit: (data: ChatRequest) => Promise<void>;
+  isLoading: boolean;
 }
 
-export default function InputPanel({ onSubmit }: InputPanelProps) {
+export default function InputPanel({ onSubmit, isLoading }: InputPanelProps) {
   const [question, setQuestion] = useState("");
   const [files, setFiles] = useState<File[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
+  const handleFormSubmit = async (data: ChatRequest) => {
+    console.log(data);
     if (!question.trim() && files.length === 0) return;
     if (isLoading) return;
-
-    setIsLoading(true);
 
     try {
       await onSubmit({ question, files });
 
       setQuestion("");
       setFiles([]);
-    } finally {
-      setIsLoading(false);
+    } catch{
+      console.error("error")
     }
-    console.log(files);
   };
 
   return (
     <div className="m-auto h-full w-2xl">
       <form
-        onSubmit={handleSubmit}
+        onSubmit={handleFormSubmit}
         className="rounded-3xl border border-gray-300 bg-white p-3 shadow-sm"
       >
         <div className="flex items-center justify-between gap-2">

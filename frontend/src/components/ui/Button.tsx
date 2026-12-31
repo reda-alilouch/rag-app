@@ -2,14 +2,16 @@ export default function Button({
   children,
   onClick,
   className,
+  type,
   ...props
 }: {
   children: React.ReactNode;
   onClick?: () => void;
   className: string;
+  type: any;
 }) {
   return (
-    <button type="button" onClick={onClick} className={className}>
+    <button type={type} onClick={onClick} className={className}>
       {children}
     </button>
   );
