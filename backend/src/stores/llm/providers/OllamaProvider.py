@@ -7,11 +7,13 @@ from ....enums import OllamaRoleEnum
 class OllamaProvider(LLMInterface):
 
     def __init__(self, api_url: str | None = None,
-                 default_input_max_characters: int = 1000):
+                 default_input_max_characters: int = 1000,
+                 default_generation_temperature: float = 0.1):
 
         self.api_url = api_url
 
         self.default_input_max_characters = default_input_max_characters
+        self.default_generation_temperature = default_generation_temperature
 
         self.generation_model_id = None
 
@@ -69,6 +71,9 @@ class OllamaProvider(LLMInterface):
 
             if max_output_tokens is not None:
                 options["num_predict"] = max_output_tokens
+
+            if temperature is None:
+                temperature = self.default_generation_temperature
 
             if temperature is not None:
                 options["temperature"] = temperature
