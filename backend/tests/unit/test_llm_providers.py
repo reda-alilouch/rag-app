@@ -100,15 +100,16 @@ def test_ollama_process_text_truncates(ollama):
 
 
 def make_config(**values):
-    return SimpleNamespace(
-        OPENAI_API_KEY="test",
-        OPENAI_API_URL=None,
-        COHERE_API_KEY="test",
-        OLLAMA_API_URL="http://ollama",
-        INPUT_DAFAULT_MAX_CHARACTERS=100,
-        GENERATION_DAFAULT_MAX_TOKENS=50,
-        GENERATION_DAFAULT_TEMPERATURE=0.1,
-    )
+    config = {
+        "OPENAI_API_KEY": "test",
+        "OPENAI_API_URL": None,
+        "COHERE_API_KEY": "test",
+        "OLLAMA_API_URL": "http://ollama",
+        "INPUT_DAFAULT_MAX_CHARACTERS": 100,
+        "GENERATION_DAFAULT_MAX_TOKENS": 50,
+        "GENERATION_DAFAULT_TEMPERATURE": 0.1,
+    }
+    return SimpleNamespace(**{**config, **values})
 
 
 def test_factory_creates_ollama_and_cohere():
@@ -119,6 +120,17 @@ def test_factory_creates_ollama_and_cohere():
     assert provider.api_url == "http://ollama"
     assert provider.default_input_max_characters == 100
     assert isinstance(factory.create("COHERE"), CoHereProvider)
+
+
+def test_factory_sends_configured_temperature_to_ollama(fake_ollama):
+    config = make_config(GENERATION_DAFAULT_TEMPERATURE=0.3)
+    provider = LLMProviderFactory(config).create("OLLAMA")
+    provider.client = fake_ollama.http_client
+    provider.set_generation_model("gen")
+
+    provider.generate_text("ma question")
+
+    assert fake_ollama.chat_payloads[0]["options"] == {"temperature": 0.3}
 
 
 def test_factory_unknown_provider():

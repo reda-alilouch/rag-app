@@ -27,7 +27,8 @@ class LLMProviderFactory:
         if provider == LLMEnum.OLLAMA.value:
             return OllamaProvider(
                 api_url = self.config.OLLAMA_API_URL,
-                default_input_max_characters = self.config.INPUT_DAFAULT_MAX_CHARACTERS
+                default_input_max_characters = self.config.INPUT_DAFAULT_MAX_CHARACTERS,
+                default_generation_temperature = self.config.GENERATION_DAFAULT_TEMPERATURE
             )
 
         return None
