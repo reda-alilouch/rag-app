@@ -43,7 +43,7 @@ describe("ChatPage", () => {
     await user.type(textarea, "Combien de temps ?");
     await user.click(submit);
 
-    await screen.findByText("Génération de la réponse...");
+    await screen.findByText("Génération de la réponse");
     expect(submit.disabled).toBe(true);
     expect(sendChatMock).toHaveBeenCalledExactlyOnceWith(
       txtFile,
@@ -53,7 +53,7 @@ describe("ChatPage", () => {
     respond(chatResponse);
 
     await screen.findByText("90 minutes");
-    expect(screen.queryByText("Génération de la réponse...")).toBeNull();
+    expect(screen.queryByText("Génération de la réponse")).toBeNull();
     await waitFor(() => expect(textarea.value).toBe(""));
     expect(screen.queryByText("recette.txt")).toBeNull();
     expect(submit.disabled).toBe(false);
@@ -107,6 +107,18 @@ describe("ChatPage", () => {
       screen.getByRole("button", { name: "Supprimer contrat.pdf" }),
     );
     expect(screen.queryByText("contrat.pdf")).toBeNull();
+  });
+
+  it("Entrée envoie la question, une seule fois pendant l'attente", async () => {
+    sendChatMock.mockReturnValue(new Promise(() => {}));
+    const { user, fileInput, textarea } = setup();
+
+    await user.upload(fileInput, txtFile);
+    await user.type(textarea, "Combien ?{Enter}");
+    await screen.findByText("Génération de la réponse");
+    await user.type(textarea, "{Enter}");
+
+    expect(sendChatMock).toHaveBeenCalledExactlyOnceWith(txtFile, "Combien ?");
   });
 
   it("le bouton + n'envoie pas le formulaire", async () => {

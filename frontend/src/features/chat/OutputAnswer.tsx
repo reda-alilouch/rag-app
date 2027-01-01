@@ -1,3 +1,5 @@
+import Loader from "@/components/ui/Loader";
+
 interface OutputAnswerProps {
   answer: string;
   loading: boolean;
@@ -11,7 +13,7 @@ export default function OutputAnswer({
 }: OutputAnswerProps) {
   return (
     <div className="mx-auto w-full max-w-3xl flex-1 overflow-y-auto p-4">
-      {loading && <p>Génération de la réponse...</p>}
+      {loading && <Loader label="Génération de la réponse" />}
 
       {error && <p className="text-red-500">{error}</p>}
 
