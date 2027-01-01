@@ -1,48 +1,43 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 interface ChatInputProps {
   value: string;
   onChange: (value: string) => void;
-  onFilesSelected: (files: File[]) => void;
+  onFileSelected: (file: File) => void;
 }
 
 export default function ChatInput({
   value,
   onChange,
-  onFilesSelected,
+  onFileSelected,
 }: ChatInputProps) {
-  const [text, setText] = useState("");
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const handleChange = (value: string) => {
-    setText(value);
-
+  // Adapte la hauteur au texte, aussi quand il est vidé après l'envoi
+  useEffect(() => {
     const textarea = textareaRef.current;
 
     if (textarea) {
       textarea.style.height = "auto";
       textarea.style.height = `${Math.min(textarea.scrollHeight, 160)}px`;
     }
-  };
+  }, [value]);
 
   const handlePaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
-    const pastedFiles = Array.from(e.clipboardData.items)
-      .filter((item) => item.kind === "file")
-      .map((item) => item.getAsFile())
-      .filter((file): file is File => file !== null);
+    const pastedFile = e.clipboardData.files[0];
 
-    if (pastedFiles.length > 0) {
-      onFilesSelected(pastedFiles);
+    if (pastedFile) {
+      onFileSelected(pastedFile);
     }
   };
 
   return (
     <textarea
       ref={textareaRef}
-      value={text}
-      onChange={(e) => handleChange(e.target.value)}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
       onPaste={handlePaste}
       rows={1}
       placeholder="Posez votre question..."

@@ -3,32 +3,31 @@
 import { useState } from "react";
 import { ArrowUp } from "lucide-react";
 import ChatInput from "./ChatInput";
-import Button from "@/components/ui/Button";
+import FileInput from "./FileInput";
 import MoreOptions from "./MoreOptions";
-import FileInput from "@/features/chat/FileInput";
-import { ChatRequest } from "@/types/chat.types";
+import Button from "@/components/ui/Button";
+import type { ChatRequest } from "@/types/chat.types";
 
 interface InputPanelProps {
-  onSubmit: (data: ChatRequest) => Promise<void>;
+  onSubmit: (data: ChatRequest) => Promise<unknown>;
   isLoading: boolean;
 }
 
 export default function InputPanel({ onSubmit, isLoading }: InputPanelProps) {
   const [question, setQuestion] = useState("");
-  const [files, setFiles] = useState<File[]>([]);
+  const [file, setFile] = useState<File | null>(null);
 
-  const handleFormSubmit = async (data: ChatRequest) => {
-    console.log(data);
-    if (!question.trim() && files.length === 0) return;
+  const handleFormSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+    e.preventDefault();
     if (isLoading) return;
 
     try {
-      await onSubmit({ question, files });
+      await onSubmit({ question, file });
 
       setQuestion("");
-      setFiles([]);
-    } catch{
-      console.error("error")
+      setFile(null);
+    } catch {
+      // L'erreur est affichée par OutputAnswer ; la saisie est conservée
     }
   };
 
@@ -39,31 +38,23 @@ export default function InputPanel({ onSubmit, isLoading }: InputPanelProps) {
         className="rounded-3xl border border-gray-300 bg-white p-3 shadow-sm"
       >
         <div className="flex items-center justify-between gap-2">
-          <MoreOptions />
+          <MoreOptions onFileSelected={setFile} />
 
           <div className="w-full">
-            <FileInput
-              value={files}
-              onRemove={(index) =>
-                setFiles((previousFiles) =>
-                  previousFiles.filter((_, i) => i !== index),
-                )
-              }
-            />
+            <FileInput value={file} onRemove={() => setFile(null)} />
 
             <ChatInput
               value={question}
               onChange={setQuestion}
-              onFilesSelected={(newFiles) =>
-                setFiles((previousFiles) => [...previousFiles, ...newFiles])
-              }
+              onFileSelected={setFile}
             />
           </div>
 
           <Button
             type="submit"
             disabled={isLoading}
-            className="rounded-full p-2 hover:bg-gray-200"
+            aria-label="Envoyer"
+            className="rounded-full p-2 hover:bg-gray-200 disabled:opacity-50"
           >
             <ArrowUp size={20} />
           </Button>
