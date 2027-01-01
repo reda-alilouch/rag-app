@@ -44,7 +44,7 @@ class AssetModel(BaseDataModel):
 
             stmt = select(Asset).where(
                 Asset.asset_project_id == asset_project_id,
-                Asset.asset_type == asset_name
+                Asset.asset_name == asset_name
             )
 
             result = await session.execute(stmt)

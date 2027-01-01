@@ -53,17 +53,19 @@ class CoHereProvider(LLMInterface):
 
         response = self.client.chat(
             model = self.generation_model_id,
-            chat_history = chat_history,
-            messages = self.process_text(prompt),
+            messages = [
+                *chat_history,
+                { "role": CoHereEnum.USER.value, "content": prompt }
+            ],
             temperature = temperature,
             max_tokens = max_output_tokens
         )
 
-        if not response or not response.text:
+        if not response or not response.message or not response.message.content:
             self.logger.error("Error while generating text with CoHere")
             return None
 
-        return response.text
+        return response.message.content[0].text
         
     def embed_text(self, text: str, document_type: str | None = None):
 
@@ -75,10 +77,10 @@ class CoHereProvider(LLMInterface):
             self.logger.error("Embedding model for CoHere was not set")
             return None
 
-        input_type = CoHereEnum.DOCUMENT
+        input_type = CoHereEnum.DOCUMENT.value
 
         if document_type == DocumentTypeEnum.QUERY.value:
-            input_type = CoHereEnum.QUERY
+            input_type = CoHereEnum.QUERY.value
 
         response = self.client.embed(
             model = self.embedding_model_id,
@@ -91,10 +93,10 @@ class CoHereProvider(LLMInterface):
             self.logger.error("Error while embedding text with CoHere")
             return None     
 
-        return response.embeddings.float[0]  
+        return response.embeddings.float
 
     def constructor_prompt(self, prompt: str, role: str):
         return {
             "role": role,
-            "text": prompt
+            "content": self.process_text(prompt)
         }    

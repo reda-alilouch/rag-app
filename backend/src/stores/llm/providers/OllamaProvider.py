@@ -56,7 +56,7 @@ class OllamaProvider(LLMInterface):
 
             messages.append({
                 "role": "user",
-                "content": content
+                "content": prompt
             })
 
             payload = {

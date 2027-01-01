@@ -6,6 +6,7 @@ from langchain_community.document_loaders import PyMuPDFLoader
 from src.enums import ExtensionEnum
 from src.enums import ResponseSignal
 import logging
+import textwrap
 from typing import List
 from dataclasses import dataclass
 
@@ -25,7 +26,7 @@ class ProcessController(BaseController):
         self.project_path = ProjectController().get_project_path(project_id=project_id)
 
     def get_file_extension(self, file_id:str):
-        return os.path.splitext(file_id)[-1]
+        return os.path.splitext(file_id)[-1].lower()
     
     def get_file_loader(self, file_id:str):
 
@@ -85,7 +86,10 @@ class ProcessController(BaseController):
 
         current_chunk = ""
 
-        for line in lines:
+        # une ligne trop longue est coupee pour ne pas depasser la limite du modele d'embedding
+        short_lines = [ part for line in lines for part in textwrap.wrap(line, width = chunk_size) ]
+
+        for line in short_lines:
             current_chunk += line + splitter_tag
 
             if len(current_chunk) >= chunk_size:
@@ -96,7 +100,7 @@ class ProcessController(BaseController):
 
                 current_chunk = ""
 
-        if len(current_chunk) >= 0:
+        if len(current_chunk.strip()) > 0:
             chunks.append(Document(
                 page_content = current_chunk.strip(),
                 metadata = {}

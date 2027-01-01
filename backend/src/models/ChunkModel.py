@@ -30,7 +30,7 @@ class ChunkModel(BaseDataModel):
     async def get_chunk(self, chunk_id: int):
         async with self.db_client() as session:
 
-            result = select(Chunk).where(Chunk.chunk_id == chunk_id)
+            result = await session.execute(select(Chunk).where(Chunk.chunk_id == chunk_id))
             chunk = result.scalar_one_or_none()
 
         return chunk

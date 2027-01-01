@@ -3,6 +3,7 @@ from src.enums import DocumentTypeEnum
 from src.db_schemas import Chunk, Project
 from .BaseController import BaseController
 from typing import List
+from fastapi.concurrency import run_in_threadpool
 
 class NlpController(BaseController):
 
@@ -43,12 +44,16 @@ class NlpController(BaseController):
 
         vectors = [
             
-            self.embedding_client.embed_text(
+            await run_in_threadpool(
+                self.embedding_client.embed_text,
                 text = text, 
                 document_type = DocumentTypeEnum.DOCUMENT.value
             )
             for text in texts
         ]
+
+        if not all(vectors):
+            return False
         
         #step 3: create collection if not exists 
         _ = await self.vectordb_client.create_collection(
@@ -58,7 +63,7 @@ class NlpController(BaseController):
         )
 
         #step 4: insert to db
-        _ = await self.vectordb_client.insert_many(
+        return await self.vectordb_client.insert_many(
             collection_name = collection_name,
             texts = texts,
             metadata = metadata,
@@ -66,15 +71,14 @@ class NlpController(BaseController):
             record_ids = chunks_ids
         )
 
-        return True
-
     async def search_vector_db_collection(self, project: Project, text: str, limit: int = 10):
 
         query_vector = None
 
         collection_name = self.create_collection_name(project_id = project.project_id)
 
-        vectors = self.embedding_client.embed_text(
+        vectors = await run_in_threadpool(
+                self.embedding_client.embed_text,
                 text = text, document_type = DocumentTypeEnum.QUERY.value
             )
 
@@ -98,15 +102,17 @@ class NlpController(BaseController):
 
         return results                  
 
-    async def answer_rag_question(self, project: Project, query: str, limit: int = 10):
+    async def answer_rag_question(self, project: Project, query: str, limit: int = 10,
+                                  retrieved_documents: list | None = None):
         
         answer, full_prompt, chat_history = None, None, None
 
-        retrieved_documents = await self.search_vector_db_collection(
-            project = project,
-            text = query,
-            limit = limit
-        )
+        if retrieved_documents is None:
+            retrieved_documents = await self.search_vector_db_collection(
+                project = project,
+                text = query,
+                limit = limit
+            )
 
         if not retrieved_documents or len(retrieved_documents) == 0:
             return answer, full_prompt, chat_history
@@ -137,7 +143,8 @@ class NlpController(BaseController):
 
         full_prompt = "\n\n".join([documents_prompts, footer_prompt])
 
-        answer = self.generation_client.generate_text(
+        answer = await run_in_threadpool(
+            self.generation_client.generate_text,
             prompt = full_prompt,
             chat_history = chat_history
         )

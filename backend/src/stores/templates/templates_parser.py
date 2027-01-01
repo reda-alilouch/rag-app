@@ -13,6 +13,7 @@ class TemplateParser:
 
         if not language:
             self.language = self.default_language
+            return
 
         language_path = os.path.join(self.current_path, "locales", language)
         

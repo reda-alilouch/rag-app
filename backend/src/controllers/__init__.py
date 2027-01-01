@@ -3,3 +3,4 @@ from .ProjectController import ProjectController
 from .ProcessController import ProcessController
 from .BaseController import BaseController
 from .NlpController import NlpController
+from .ChatController import ChatController, ChatError
