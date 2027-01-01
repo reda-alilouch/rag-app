@@ -9,6 +9,7 @@ class ResponseSignal(Enum):
     FILE_EXTENSION_NOT_SUPPORTED = "File extension not supported."
     PROCESSING_FAILED = "processing failed"
     PROCESSING_SUCCESS = "processing success"
+    QUESTION_EMPTY = "question is empty"
     FILES_NOT_FOUND = "files not found"
     FILES_ID_ERROR = "not file found with this id"
     PROJECT_NOT_FOUND_ERROR = "project not found"

@@ -1,7 +1,7 @@
 from .BaseDataModel import BaseDataModel
 from src.db_schemas import Project
 from sqlalchemy.future import select
-from sqlalchemy import func
+from sqlalchemy import func, text
 
 class ProjectModel(BaseDataModel):
 
@@ -25,6 +25,19 @@ class ProjectModel(BaseDataModel):
             await session.refresh(project)
 
         return project
+
+    async def create_new_project(self):
+        # les projets crees avec un id choisi (ex: /upload/20) n'avancent pas la sequence
+        async with self.db_client() as session:
+
+            async with session.begin():
+                await session.execute(text(
+                    "SELECT setval('projects_project_id_seq', GREATEST("
+                    "(SELECT COALESCE(MAX(project_id), 1) FROM projects), "
+                    "(SELECT last_value FROM projects_project_id_seq)))"
+                ))
+
+        return await self.create_project(Project())
 
     async def get_project_or_create_one(self, project_id: int):
         async with self.db_client() as session:
@@ -58,7 +71,8 @@ class ProjectModel(BaseDataModel):
                 if total_documents % page_size > 0:
                     total_pages += 1
 
-                query = select(Project).offset((page - 1) * page_size).limit(page_size)
-                projects = await session.execute(query).scalars().all()
+                query = select(Project).order_by(Project.project_id).offset((page - 1) * page_size).limit(page_size)
+                result = await session.execute(query)
+                projects = result.scalars().all()
 
                 return projects, total_pages

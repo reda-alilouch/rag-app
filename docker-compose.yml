@@ -5,9 +5,10 @@ services:
     ports:
       - "5432:5432"
     volumes:
-      - postgres:/data/db
+      - postgres:/var/lib/postgresql/data
     environment:
-      - MONGO_INITDB_ROOT_USERNAME=${MONGO_INITDB_ROOT_USERNAME}
+      - POSTGRES_USER=${POSTGRES_USERNAME}
+      - POSTGRES_DB=${POSTGRES_MAIN_DATABASE}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
     networks:
       - backend

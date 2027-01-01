@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from contextlib import asynccontextmanager
-from src.routes import base, data, nlp
+from src.routes import base, chat, data, nlp
 from motor.motor_asyncio import AsyncIOMotorClient
 from src.helpers.config import get_settings
 from src.stores import LLMProviderFactory, VectorDBProviderFactory, TemplateParser
@@ -56,8 +56,12 @@ async def lifespan(app: FastAPI):
         yield
 
     finally:
-        app.state.db_engine.dispose()
-        await app.state.vectordb_client.disconnect()
+        vectordb_client = getattr(app.state, "vectordb_client", None)
+
+        if vectordb_client:
+            await vectordb_client.disconnect()
+
+        await app.state.db_engine.dispose()
 
 app = FastAPI(lifespan=lifespan)
 
@@ -76,4 +80,5 @@ app.add_middleware(
 app.include_router(base.router)
 app.include_router(data.router)
 app.include_router(nlp.router)
+app.include_router(chat.router)
  

@@ -7,6 +7,8 @@ export default function Home() {
   console.log(m);
 
   return (
-     <main className="flex w-full h-full flex-col"> <ChatPage /></main>
+    <main className="flex h-dvh w-full flex-col">
+      <ChatPage />
+    </main>
   );
 }

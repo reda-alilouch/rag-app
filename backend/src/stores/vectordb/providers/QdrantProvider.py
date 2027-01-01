@@ -33,6 +33,9 @@ class QdrantProvider(VectorDBInterface):
         self.client = QdrantClient(path=self.db_client)
 
     async def disconnect(self):
+        if self.client:
+            self.client.close()
+
         self.client = None
 
     async def is_collection_existed(self, collection_name: str) -> bool:
@@ -40,14 +43,22 @@ class QdrantProvider(VectorDBInterface):
 
 
     async def list_all_collections(self) -> List:
-        return self.client.get_collections()
+        return [ c.name for c in self.client.get_collections().collections ]
 
     async def get_collection_info(self, collection_name: str) -> dict:
-        return self.client.get_collection(collection_name = collection_name)
+        if not await self.is_collection_existed(collection_name):
+            return None
+
+        info = self.client.get_collection(collection_name = collection_name)
+
+        return {
+            "table_info": info.model_dump(mode = "json"),
+            "record_count": info.points_count
+        }
 
     async def delete_collection(self, collection_name: str):
 
-        if self.is_collection_existed(collection_name):
+        if await self.is_collection_existed(collection_name):
             return self.client.delete_collection(collection_name = collection_name)
 
     async def create_collection(self, collection_name: str,
@@ -55,9 +66,9 @@ class QdrantProvider(VectorDBInterface):
                           do_reset: bool = False):
 
         if do_reset:
-            _ = self.delete_collection(collection_name = collection_name)
+            _ = await self.delete_collection(collection_name = collection_name)
 
-        if not self.is_collection_existed(collection_name):
+        if not await self.is_collection_existed(collection_name):
             self.logger.info(f"creating new Qdrant collection: {collection_name}")
 
             _ = self.client.create_collection(
@@ -76,16 +87,16 @@ class QdrantProvider(VectorDBInterface):
                     vector: list, metadata: dict| None = None, 
                     record_id: str | None = None):
 
-        if not self.is_collection_existed(collection_name):
+        if not await self.is_collection_existed(collection_name):
             self.logger.error(f"can not insert new record to non existed collection {collection_name}")
             return False
 
         try:
-            _ = self.client.upload_records(
+            _ = self.client.upsert(
                 collection_name = collection_name,
-                records = [
-                    models.Record(
-                        id = [record_id],
+                points = [
+                    models.PointStruct(
+                        id = record_id,
                         vector = vector,
                         payload = {
                             "text": text, "metadata": metadata
@@ -121,7 +132,7 @@ class QdrantProvider(VectorDBInterface):
             batch_records = [
                 models.PointStruct(
                     id = batch_record_ids[x],
-                    vector = batch_vectors[x],
+                    vector = batch_vectors[x][0],
                     payload = {
                         "text": batch_texts[x], "metadata": batch_metadata[x]
                     }
@@ -144,7 +155,11 @@ class QdrantProvider(VectorDBInterface):
 
     async def search_by_vector(self, collection_name: str, vector: list, limit: int = 5):
         client = self._get_client()
-       
+
+        if not await self.is_collection_existed(collection_name):
+            self.logger.error(f"can not search in non existed collection {collection_name}")
+            return None
+
         results = client.query_points(
             collection_name = collection_name,
             query = vector,

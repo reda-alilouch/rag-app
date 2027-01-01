@@ -59,7 +59,7 @@ class PGVectorProvider(VectorDBInterface):
         async with self.db_client() as session:
             
             async with session.begin():
-                list_tbl = text_sqlalchemy(f'SELECT tablename FROM pg_tables WHERE tablename LIKE :prefix')
+                list_tbl = text_sqlalchemy(f'SELECT tablename FROM pg_tables WHERE starts_with(tablename, :prefix)')
                 results = await session.execute(list_tbl, {"prefix": self.pgvector_table_prefix})
                 records = results.scalars().all()
 
@@ -78,12 +78,13 @@ class PGVectorProvider(VectorDBInterface):
                 count_sql = text_sqlalchemy(f'SELECT COUNT(*) FROM {collection_name}')
 
                 table_info = await session.execute(table_info_sql, {"collection_name": collection_name})
-                record_count = await session.execute(count_sql)
 
                 table_data = table_info.fetchone()
 
                 if not table_data:
                     return None
+
+                record_count = await session.execute(count_sql)
                 
                 return {
                     "table_info": {

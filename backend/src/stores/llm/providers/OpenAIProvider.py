@@ -54,13 +54,14 @@ class OpenAIProvider(LLMInterface):
         max_output_tokens = max_output_tokens if max_output_tokens else self.default_generation_max_output_tokens
         temperature = temperature if temperature else self.default_generation_temperature
 
-        chat_history.append(
-            self.construct_prompt(prompt=prompt, role=OpenAIEnum.USER.value)
-        )
+        messages = [
+            *chat_history,
+            { "role": OpenAIEnum.USER.value, "content": prompt }
+        ]
 
         response = self.client.chat.completions.create(
             model = self.generation_model_id,
-            messages = chat_history,
+            messages = messages,
             max_tokens = max_output_tokens,
             temperature = temperature
         )
@@ -84,16 +85,16 @@ class OpenAIProvider(LLMInterface):
         
         response = self.client.embeddings.create(
             model = self.embedding_model_id,
-            input = text,
+            input = self.process_text(text),
         )
 
         if not response or not response.data or len(response.data) == 0 or not response.data[0].embedding:
             self.logger.error("Error while embedding text with OpenAI")
             return None
 
-        return response.data[0].embedding
+        return [ item.embedding for item in response.data ]
 
-    def construct_prompt(self, prompt: str, role: str):
+    def constructor_prompt(self, prompt: str, role: str):
         return {
             "role": role,
             "content": self.process_text(prompt)
