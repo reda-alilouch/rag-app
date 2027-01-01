@@ -8,7 +8,10 @@ export default function ChatPage() {
   const chat = useChat();
 
   return (
-    <>
+    // Au centre au départ, puis en bas dès qu'une question est envoyée
+    <div
+      className={`flex min-h-0 flex-1 flex-col ${chat.isIdle ? "justify-center" : ""}`}
+    >
       {!chat.isIdle && (
         <OutputAnswer
           answer={chat.data?.answer ?? ""}
@@ -18,6 +21,6 @@ export default function ChatPage() {
       )}
 
       <InputPanel onSubmit={chat.mutateAsync} isLoading={chat.isPending} />
-    </>
+    </div>
   );
 }

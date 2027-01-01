@@ -32,7 +32,7 @@ export default function InputPanel({ onSubmit, isLoading }: InputPanelProps) {
   };
 
   return (
-    <div className="m-auto h-full w-2xl">
+    <div className="mx-auto w-full max-w-2xl p-4">
       <form
         onSubmit={handleFormSubmit}
         className="rounded-3xl border border-gray-300 bg-white p-3 shadow-sm"

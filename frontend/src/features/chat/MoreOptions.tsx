@@ -44,7 +44,7 @@ export default function MoreOptions({ onFileSelected }: MoreOptionsProps) {
 
       {/* Menu */}
       {isOpen && (
-        <div className="absolute top-full left-0 mb-2 w-48 rounded-xl border bg-white p-2 shadow-lg">
+        <div className="absolute bottom-full left-0 mb-2 w-48 rounded-xl border bg-white p-2 shadow-lg">
           <Button
             onClick={() => inputRef.current?.click()}
             className="flex w-full items-center gap-3 rounded-lg p-2 hover:bg-gray-100"
