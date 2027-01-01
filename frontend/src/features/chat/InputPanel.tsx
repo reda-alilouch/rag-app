@@ -17,8 +17,7 @@ export default function InputPanel({ onSubmit, isLoading }: InputPanelProps) {
   const [question, setQuestion] = useState("");
   const [file, setFile] = useState<File | null>(null);
 
-  const handleFormSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const submit = async () => {
     if (isLoading) return;
 
     try {
@@ -34,7 +33,10 @@ export default function InputPanel({ onSubmit, isLoading }: InputPanelProps) {
   return (
     <div className="mx-auto w-full max-w-2xl p-4">
       <form
-        onSubmit={handleFormSubmit}
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
         className="rounded-3xl border border-gray-300 bg-white p-3 shadow-sm"
       >
         <div className="flex items-center justify-between gap-2">
@@ -46,6 +48,7 @@ export default function InputPanel({ onSubmit, isLoading }: InputPanelProps) {
             <ChatInput
               value={question}
               onChange={setQuestion}
+              onEnter={submit}
               onFileSelected={setFile}
             />
           </div>
